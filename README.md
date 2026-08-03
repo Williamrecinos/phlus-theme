@@ -43,6 +43,9 @@ php -l index.php
 node --check assets/js/site.js
 ```
 
+Production deployment is automated through GitHub Actions. See
+[`DEPLOYMENT.md`](DEPLOYMENT.md) for the required EC2 and repository setup.
+
 ## Performance notes
 
 - The hero poster is preloaded as the expected LCP image.

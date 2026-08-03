@@ -1,0 +1,97 @@
+name: Deploy theme to production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phlus-production
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate theme
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate PHP syntax
+        run: |
+          find . -type f -name '*.php' -print0 \
+            | xargs -0 -n1 php -l
+
+      - name: Validate JavaScript syntax
+        run: node --check assets/js/site.js
+
+      - name: Confirm required theme files
+        run: |
+          test -f style.css
+          test -f functions.php
+          test -f front-page.php
+          test -f screenshot.png
+
+  deploy:
+    name: Deploy to EC2
+    needs: validate
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Configure SSH
+        env:
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          EC2_KNOWN_HOSTS: ${{ secrets.EC2_KNOWN_HOSTS }}
+        run: |
+          test -n "$EC2_SSH_KEY"
+          test -n "$EC2_KNOWN_HOSTS"
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$EC2_SSH_KEY" > "$HOME/.ssh/phlus_deploy"
+          printf '%s\n' "$EC2_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/phlus_deploy"
+          chmod 600 "$HOME/.ssh/known_hosts"
+
+      - name: Verify deployment target
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USER: ${{ secrets.EC2_USER }}
+          EC2_THEME_PATH: ${{ secrets.EC2_THEME_PATH }}
+        run: |
+          test -n "$EC2_USER"
+          case "$EC2_THEME_PATH" in
+            */wp-content/themes/phlus-theme) ;;
+            *) echo "EC2_THEME_PATH must end with /wp-content/themes/phlus-theme" >&2; exit 1 ;;
+          esac
+          ssh -i "$HOME/.ssh/phlus_deploy" \
+            "$EC2_USER@$EC2_HOST" \
+            "test -d '$EC2_THEME_PATH' && test -w '$EC2_THEME_PATH'"
+
+      - name: Deploy theme
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USER: ${{ secrets.EC2_USER }}
+          EC2_THEME_PATH: ${{ secrets.EC2_THEME_PATH }}
+        run: |
+          rsync --archive --compress --delete-delay --delay-updates --checksum \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude='.gitignore' \
+            --exclude='README.md' \
+            -e "ssh -i $HOME/.ssh/phlus_deploy" \
+            ./ "$EC2_USER@$EC2_HOST:$EC2_THEME_PATH/"
+
+      - name: Verify deployed theme
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USER: ${{ secrets.EC2_USER }}
+          EC2_THEME_PATH: ${{ secrets.EC2_THEME_PATH }}
+        run: |
+          ssh -i "$HOME/.ssh/phlus_deploy" \
+            "$EC2_USER@$EC2_HOST" \
+            "php -l '$EC2_THEME_PATH/functions.php' && php -l '$EC2_THEME_PATH/front-page.php'"
