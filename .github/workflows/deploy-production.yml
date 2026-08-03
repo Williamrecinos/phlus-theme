@@ -59,39 +59,46 @@ jobs:
 
       - name: Verify deployment target
         env:
-          EC2_HOST: ${{ secrets.EC2_HOST }}
-          EC2_USER: ${{ secrets.EC2_USER }}
-          EC2_THEME_PATH: ${{ secrets.EC2_THEME_PATH }}
+          EC2_HOST: ${{ vars.DEPLOY_HOST }}
+          EC2_PORT: ${{ vars.DEPLOY_PORT }}
+          EC2_USER: ${{ vars.DEPLOY_USER }}
+          EC2_THEME_PATH: ${{ vars.EC2_THEME_PATH }}
         run: |
+          EC2_PORT="${EC2_PORT:-22}"
+          test -n "$EC2_HOST"
           test -n "$EC2_USER"
           case "$EC2_THEME_PATH" in
             */wp-content/themes/phlus-theme) ;;
             *) echo "EC2_THEME_PATH must end with /wp-content/themes/phlus-theme" >&2; exit 1 ;;
           esac
-          ssh -i "$HOME/.ssh/phlus_deploy" \
+          ssh -p "$EC2_PORT" -i "$HOME/.ssh/phlus_deploy" \
             "$EC2_USER@$EC2_HOST" \
             "test -d '$EC2_THEME_PATH' && test -w '$EC2_THEME_PATH'"
 
       - name: Deploy theme
         env:
-          EC2_HOST: ${{ secrets.EC2_HOST }}
-          EC2_USER: ${{ secrets.EC2_USER }}
-          EC2_THEME_PATH: ${{ secrets.EC2_THEME_PATH }}
+          EC2_HOST: ${{ vars.DEPLOY_HOST }}
+          EC2_PORT: ${{ vars.DEPLOY_PORT }}
+          EC2_USER: ${{ vars.DEPLOY_USER }}
+          EC2_THEME_PATH: ${{ vars.EC2_THEME_PATH }}
         run: |
+          EC2_PORT="${EC2_PORT:-22}"
           rsync --archive --compress --delete-delay --delay-updates --checksum \
             --exclude='.git/' \
             --exclude='.github/' \
             --exclude='.gitignore' \
             --exclude='README.md' \
-            -e "ssh -i $HOME/.ssh/phlus_deploy" \
+            -e "ssh -p $EC2_PORT -i $HOME/.ssh/phlus_deploy" \
             ./ "$EC2_USER@$EC2_HOST:$EC2_THEME_PATH/"
 
       - name: Verify deployed theme
         env:
-          EC2_HOST: ${{ secrets.EC2_HOST }}
-          EC2_USER: ${{ secrets.EC2_USER }}
-          EC2_THEME_PATH: ${{ secrets.EC2_THEME_PATH }}
+          EC2_HOST: ${{ vars.DEPLOY_HOST }}
+          EC2_PORT: ${{ vars.DEPLOY_PORT }}
+          EC2_USER: ${{ vars.DEPLOY_USER }}
+          EC2_THEME_PATH: ${{ vars.EC2_THEME_PATH }}
         run: |
-          ssh -i "$HOME/.ssh/phlus_deploy" \
+          EC2_PORT="${EC2_PORT:-22}"
+          ssh -p "$EC2_PORT" -i "$HOME/.ssh/phlus_deploy" \
             "$EC2_USER@$EC2_HOST" \
             "php -l '$EC2_THEME_PATH/functions.php' && php -l '$EC2_THEME_PATH/front-page.php'"

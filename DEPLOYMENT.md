@@ -13,10 +13,16 @@ Add these environment secrets:
 
 | Secret | Value |
 | --- | --- |
-| `EC2_HOST` | Public hostname or Elastic IP of the EC2 instance |
-| `EC2_USER` | SSH user, commonly `ubuntu` or `ec2-user` |
 | `EC2_SSH_KEY` | Private key for the restricted deployment user |
 | `EC2_KNOWN_HOSTS` | Trusted EC2 SSH host-key line from `ssh-keyscan -H HOST` |
+
+Add these non-sensitive environment variables:
+
+| Variable | Value |
+| --- | --- |
+| `DEPLOY_HOST` | Public hostname or Elastic IP of the EC2 instance |
+| `DEPLOY_PORT` | SSH port, normally `22` |
+| `DEPLOY_USER` | SSH user, commonly `bitnami`, `ubuntu`, or `ec2-user` |
 | `EC2_THEME_PATH` | Absolute theme directory ending in `/wp-content/themes/phlus-theme` |
 
 Example path: `/var/www/html/wp-content/themes/phlus-theme`.
