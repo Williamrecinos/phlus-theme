@@ -101,4 +101,4 @@ jobs:
           EC2_PORT="${EC2_PORT:-22}"
           ssh -p "$EC2_PORT" -i "$HOME/.ssh/phlus_deploy" \
             "$EC2_USER@$EC2_HOST" \
-            "php -l '$EC2_THEME_PATH/functions.php' && php -l '$EC2_THEME_PATH/front-page.php'"
+            "if command -v php >/dev/null 2>&1; then PHP_BIN=php; elif test -x /opt/bitnami/php/bin/php; then PHP_BIN=/opt/bitnami/php/bin/php; else echo 'PHP binary not found' >&2; exit 1; fi; \"\$PHP_BIN\" -l '$EC2_THEME_PATH/functions.php' && \"\$PHP_BIN\" -l '$EC2_THEME_PATH/front-page.php'"

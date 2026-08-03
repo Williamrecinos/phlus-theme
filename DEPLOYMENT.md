@@ -50,4 +50,5 @@ must be changed to use a self-hosted runner within the VPC.
 - Only one production deployment can run at a time.
 - `rsync --delete` makes the EC2 theme match the repository exactly.
 - Repository metadata and documentation are not copied to WordPress.
-- The workflow verifies PHP syntax on EC2 after synchronization.
+- The workflow verifies PHP syntax on EC2 after synchronization, including
+  Bitnami's `/opt/bitnami/php/bin/php` location.
