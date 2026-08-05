@@ -58,7 +58,7 @@ get_header();
 				</div>
 				<div class="product-stage__visual" data-reveal>
 					<div class="product-stage__glow"></div>
-					<img src="<?php echo esc_url( $asset( 'images/ptospace-preview.png' ) ); ?>" alt="<?php esc_attr_e( 'PTOspace leave management dashboard', 'phlus' ); ?>" width="645" height="1103" loading="lazy" decoding="async">
+					<img src="<?php echo esc_url( $asset( 'images/ptospace-preview.png' ) ); ?>" alt="<?php esc_attr_e( 'PTOspace leave management dashboard', 'phlus' ); ?>" width="1260" height="2736" loading="lazy" decoding="async">
 				</div>
 			</div>
 		</div>
